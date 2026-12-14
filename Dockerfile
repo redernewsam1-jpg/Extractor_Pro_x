@@ -1,22 +1,23 @@
-# Use official Python 3.10.11 image
-FROM python:3.10.11-slim
+FROM python:3.11-slim-bookworm
 
-# Set work directory
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
-# Install system dependencies (if needed, can be removed if not using any OS deps)
-RUN apt-get update && apt-get install -y \
+# Install system dependencies using supported Debian 12 (Bookworm) mirrors
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements (if you use one)
-COPY requirements.txt .
-
 # Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-# Copy your code
+# Copy all project files
 COPY . .
 
-# Run the Extractor module
-CMD ["sh", "-c", "python -m Extractor"]
+# Start both the Flask port listener (app.py) and the bot (python -m Extractor)
+CMD ["python3", "run.py"]
